@@ -48,14 +48,28 @@ class RunJobCommand extends ConsoleCommand
         }
        
         $this->writeFieldLn('Name',$name);
-   
-        $job = $arikaim->get('queue')->run($name,null,null,
-            function($mesasge) {
-                $this->writeLn('  ' . ConsoleHelper::checkMark() . $mesasge);
-            },function($error) {
-                $this->writeLn('  ' . ConsoleHelper::errorMark() . ' Error ' . $error);
-            }
-        );
+
+        $jobData =  $arikaim->get('queue')->getJob($name);
+
+        if ($jobData != null) {           
+            $job = $arikaim->get('queue')->createJobFromArray($jobData);
+            $job = $arikaim->get('queue')->executeJob($job,
+                function($mesasge) {
+                    $this->writeLn('  ' . ConsoleHelper::checkMark() . $mesasge);
+                },function($error) {
+                    $this->writeLn('  ' . ConsoleHelper::errorMark() . ' Error ' . $error);
+                }
+            );
+            
+        } else {
+            $job = $arikaim->get('queue')->run($name,null,null,
+                function($mesasge) {
+                    $this->writeLn('  ' . ConsoleHelper::checkMark() . $mesasge);
+                },function($error) {
+                    $this->writeLn('  ' . ConsoleHelper::errorMark() . ' Error ' . $error);
+                }
+            );
+        }
         
         if ($job->hasSuccess() == true) {                                         
             $this->showCompleted();    
